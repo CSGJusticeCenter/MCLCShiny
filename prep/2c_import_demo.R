@@ -47,7 +47,7 @@ demo_cat <- bind_rows(
 # https://github.com/CSGJusticeCenter/jr_data_library/blob/f1f42e52476fb303ac521dbff14ed7689fd3a3c1/R/pull_clean/census/pep/clean_pep.R#L1
 # https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/state/asrh/
 pep_state_20_24 <- read_csv(
-  csg_sp_path("JR_data_library/data/raw/census/pep/sc-est2024-alldata6.csv"),
+  csg_sp_path("Public_Data_Library/raw/census/pep/sc-est2024-alldata6.csv"),
   show_col_types = FALSE
 ) |> 
   mutate(
@@ -218,7 +218,7 @@ comp_census <- pop_state |>
 # Appendix Table 10: Selected characteristics of adults on probation, by jurisdiction, 2023
 # - jr_data_library/data/raw/bjs/ppus/ppus23/ppus23t10.csv
 ppus_prob <- read_csv(
-  csg_sp_path("JR_data_library/data/raw/bjs/ppus/ppus23/ppus23at10.csv"), 
+  csg_sp_path("Public_Data_Library/raw/bjs/ppus/ppus23/ppus23at10.csv"), 
   show_col_types = FALSE, 
   skip = 11
 ) |> 
@@ -243,7 +243,7 @@ ppus_prob <- read_csv(
 # Appendix Table 13: Selected characteristics of adults on parole, by jurisdiction, 2023
 # - jr_data_library/data/raw/bjs/ppus/ppus23/ppus23t13.csv
 ppus_par <- read_csv(
-  csg_sp_path("JR_data_library/data/raw/bjs/ppus/ppus23/ppus23at13.csv"), 
+  csg_sp_path("Public_Data_Library/raw/bjs/ppus/ppus23/ppus23at13.csv"), 
   show_col_types = FALSE, 
   skip = 11
 ) |> 

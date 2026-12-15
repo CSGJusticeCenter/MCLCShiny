@@ -41,3 +41,4 @@
 *.html
 
 !shiny_prep_log**.txt
+*.stackdump

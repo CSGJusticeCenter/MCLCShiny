@@ -1,115 +1,85 @@
 [1] "== DATA PREP =========================================================="
-[1] "Last run Wed Jan  7, 2026 at 13:01:54 CST"
+[1] "Last run Tue Dec 15, 2026 at 16:41:31 EST"
 
-> save_RDS_to_sharepoint <- TRUE 
+> save_RDS_to_sharepoint <- TRUE
 
-> box::use(
-+   ./box/admin, 
-+   dplyr[...], 
-+   janitor[clean_names], 
-+   openxlsx[read.xlsx], 
-+   readxl[read_excel], 
-+   stringr[str_replace,  .... [TRUNCATED] 
+> box::use(./box/admin, dplyr[...], janitor[clean_names], 
++     openxlsx[read.xlsx], readxl[read_excel], stringr[str_replace, 
++         str_replace_ .... [TRUNCATED] 
 
-> notes_spreadsheet <- file.path(admin$sp_survey, "Data", "raw", "SVII_2024_Survey_Notes.xlsx")
+> notes_spreadsheet <- file.path(admin$sp_survey, "Data", 
++     "raw", "SVII_2024_Survey_Notes.xlsx")
 
-> # file.path(admin$sp_data_raw, "notes/states_notes_no_data_text.xlsx") # old location 
-> 
-> # STATE NOTES (DISPLALY FORMATED NOTES) ---------------- .... [TRUNCATED] 
+> notes <- mutate(clean_names(as_tibble(openxlsx::read.xlsx(notes_spreadsheet, 
++     sheet = "DISPLAY_formatted_notes"))), across(c(probation_metrics .... [TRUNCATED] 
 
-> formatted_notes <- notes |> 
-+   # prob/par notes 
-+   mutate(across(
-+     c(probation_metrics, parole_metrics), 
-+     ~paste0("<p class = 'statet ..." ... [TRUNCATED] 
+> formatted_notes <- select(mutate(mutate(rowwise(mutate(mutate(notes, 
++     across(c(probation_metrics, parole_metrics), ~paste0("<p class = 'statet ..." ... [TRUNCATED] 
 
 > admin$save_rds_twice(formatted_notes, save_to_sp = save_RDS_to_sharepoint)
-G3;export formatted_notes to: C:/Users/meichlersmith/The Council of State Governments/JC Research - Documents/50 State Revocations Project/MCLC Shiny App/data/analysis/formatted_notes.rds
-gG3;export formatted_notes to: app/data/formatted_notes.rds
-g
-> # MISSING-NESS NOTES -----------------------------------------------------------
-> # Reformat data about probation and parole being abolished
-> # Lo .... [TRUNCATED] 
+export formatted_notes to: C:/Users/mherman/The Council of State Governments/JC Research - Documents/z_ARCHIVE/SVII/MCLC Shiny App/data/analysis/formatted_notes.rds
+export formatted_notes to: app/data/formatted_notes.rds
+
+> missingness_sentences <- mutate(distinct(select(clean_names(read_excel(notes_spreadsheet, 
++     sheet = "DISPLAY_missingness_notes", skip = 1)), st .... [TRUNCATED] 
 New names:
 • `` -> `...9`
 
 > admin$save_rds_twice(missingness_sentences, save_to_sp = save_RDS_to_sharepoint)
-G3;export missingness_sentences to: C:/Users/meichlersmith/The Council of State Governments/JC Research - Documents/50 State Revocations Project/MCLC Shiny App/data/analysis/missingness_sentences.rds
-gG3;export missingness_sentences to: app/data/missingness_sentences.rds
-g
+export missingness_sentences to: C:/Users/mherman/The Council of State Governments/JC Research - Documents/z_ARCHIVE/SVII/MCLC Shiny App/data/analysis/missingness_sentences.rds
+export missingness_sentences to: app/data/missingness_sentences.rds
+
 > rm(save_RDS_to_sharepoint)
 [1] "-- 2c_import_demo -----------------------------------------------------"
 
-> save_RDS_to_sharepoint <- TRUE  
+> save_RDS_to_sharepoint <- TRUE
 
-> # load box modules and packages/functions 
-> box::use(
-+   ./box/admin, 
-+   csgjcr[...], 
-+   dplyr[...], 
-+   forcats[fct_recode, fct_reorder],
-+  .... [TRUNCATED] 
+> box::use(./box/admin, csgjcr[...], dplyr[...], forcats[fct_recode, 
++     fct_reorder], glue[glue], htmltools[...], janitor[clean_names], 
++     pur .... [TRUNCATED] 
 
-> # pull demographic categories 
-> info_file <- file.path(admin$sp_survey, "Data/raw", "survey_metrics_and_categories.xlsx")
+> info_file <- file.path(admin$sp_survey, "Data/raw", 
++     "survey_metrics_and_categories.xlsx")
 
-> demo_cat <- bind_rows(
-+   read_excel(info_file, sheet = "race_ethnicity"), 
-+   read_excel(info_file, sheet = "sex_gender") 
-+ ) |> 
-+   select(gro .... [TRUNCATED] 
+> demo_cat <- select(mutate(add_row(select(bind_rows(read_excel(info_file, 
++     sheet = "race_ethnicity"), read_excel(info_file, sheet = "sex_gender ..." ... [TRUNCATED] 
 
-> # CENSUS DATA ##################################################################
-> 
-> # raw data files
-> # - jr_data_library/data/raw/census/pep/sc- .... [TRUNCATED] 
-indexing sc-est2024-alldata6.csv [===================================----------------------------------------------------------------------------------------------------------] 2.15GB/s, eta:  0sindexing sc-est2024-alldata6.csv [===========================================================================================================================================] 608.09MB/s, eta:  0s                                                                                                                                                                                                   
-> # function to clean and reshape from wide to long
-> # right now each column is a year of estimates, but we want years to be rows
-> # this will work  .... [TRUNCATED] 
+> pep_state_20_24 <- mutate(read_csv(csg_sp_path("Public_Data_Library/raw/census/pep/sc-est2024-alldata6.csv"), 
++     show_col_types = FALSE), adult  .... [TRUNCATED] 
 
-> # include all sex, not all ethnicities and summarize by combined race and ethnicity
-> # ORIGIN == 0: all ethnicities, ORIGIN == 1: Not Hispannic, OR .... [TRUNCATED] 
+> clean_pep <- function(df, group_var, var_name) {
++     select(mutate(pivot_longer(summarize(group_by(df, state_fips = STATE, 
++         state_name = .... [TRUNCATED] 
 
-> # include all sex, not all ethnicities, adults only and summarize by combined race and ethnicity
-> adult_pop_by_race_eth <- pep_state_20_24 |>
-+   f .... [TRUNCATED] 
+> total_pop_by_race_eth <- clean_pep(filter(pep_state_20_24, 
++     sex == "Total", ORIGIN != 0), race_eth, "pop_total")
 
-> # combine total, adult, juv pop by race and ethnicity
-> # pivot to wide
-> pop_by_race_eth_state <- total_pop_by_race_eth |>
-+   bind_rows(adult_pop_ .... [TRUNCATED] 
+> adult_pop_by_race_eth <- clean_pep(filter(pep_state_20_24, 
++     sex == "Total", ORIGIN != 0, adult), race_eth, "pop_adult")
 
-> # include not all sex, all ethnicities and summarize by sex
-> total_pop_by_sex <- pep_state_20_24 |>
-+   filter(sex != "Total", ORIGIN == 0) |>
+> pop_by_race_eth_state <- mutate(rename(pivot_wider(bind_rows(total_pop_by_race_eth, 
++     adult_pop_by_race_eth), names_from = "variable", values_f .... [TRUNCATED] 
+
+> total_pop_by_sex <- clean_pep(filter(pep_state_20_24, 
++     sex != "Total", ORIGIN == 0), sex, "pop_total")
+
+> adult_pop_by_sex <- clean_pep(filter(pep_state_20_24, 
++     sex != "Total", ORIGIN == 0, adult), sex, "pop_adult")
+
+> pop_by_sex_state <- mutate(rename(pivot_wider(bind_rows(total_pop_by_sex, 
++     adult_pop_by_sex), names_from = "variable", values_from = n), 
 +    .... [TRUNCATED] 
 
-> # include not all sex, all ethnicities, adults only and summarize by sex
-> adult_pop_by_sex <- pep_state_20_24 |>
-+   filter(sex != "Total", ORIGIN  .... [TRUNCATED] 
+> pop_state <- mutate(summarize(group_by(pop_by_sex_state, 
++     year, state_name, state_abbr, state_fips), across(starts_with("pop"), 
++     sum), . .... [TRUNCATED] 
 
-> # combine total pop and adult pop by sex
-> # pivot to wide
-> pop_by_sex_state <- total_pop_by_sex |>
-+   bind_rows(adult_pop_by_sex) |>
-+   pivot_wi .... [TRUNCATED] 
+> comp_census <- select(filter(mutate(ungroup(mutate(group_by(arrange(filter(select(mutate(bind_rows(pop_state, 
++     pop_by_sex_state, pop_by_race_e .... [TRUNCATED] 
 
-> # aggregate state by sex to total population for state
-> pop_state <- pop_by_sex_state |>
-+   group_by(year, state_name, state_abbr, state_fips) |>
- .... [TRUNCATED] 
-
-> # pop_state |>
-> #   bind_rows(pop_by_sex_state, pop_by_race_eth_state) |>
-> #   mutate(indicator = "Resident population") |>
-> #   select(
-> #      .... [TRUNCATED] 
-
-> # PPUS DATA ##################################################################  
-> 
-> # https://www.ojp.gov/library/publications/probation-and-parol .... [TRUNCATED] 
-indexing ppus23at10.csv [====================================================================================================================================================] 564.95MB/s, eta:  0s                                                                                                                                                                                                   New names:
+> ppus_prob <- mutate(mutate(select(read_csv(csg_sp_path("Public_Data_Library/raw/bjs/ppus/ppus23/ppus23at10.csv"), 
++     show_col_types = FALSE, ski .... [TRUNCATED] 
+New names:
 • `` -> `...2`
 • `Unknown/not reported` -> `Unknown/not reported...6`
 • `Not asked/c` -> `Not asked/c...7`
@@ -117,9 +87,9 @@ New names:
 • `Unknown/not reported` -> `Unknown/not reported...13`
 • `Not asked/c` -> `Not asked/c...14`
 
-> # Appendix Table 13: Selected characteristics of adults on parole, by jurisdiction, 2023
-> # - jr_data_library/data/raw/bjs/ppus/ppus23/ppus23t13.cs .... [TRUNCATED] 
-indexing ppus23at13.csv [====================================================================================================================================================] 720.82MB/s, eta:  0s                                                                                                                                                                                                   New names:
+> ppus_par <- mutate(mutate(select(read_csv(csg_sp_path("Public_Data_Library/raw/bjs/ppus/ppus23/ppus23at13.csv"), 
++     show_col_types = FALSE, skip .... [TRUNCATED] 
+New names:
 • `` -> `...2`
 • `Unknown/not reported` -> `Unknown/not reported...6`
 • `` -> `...7`
@@ -158,129 +128,91 @@ New names:
 • `` -> `...44`
 • `` -> `...45`
 
-> # combine probation and parole data 
-> comp_ppus <- bind_rows(ppus_prob, ppus_par) |> 
-+   mutate(across(
-+     c(-state, -comparison_source), 
-+    .... [TRUNCATED] 
+> comp_ppus <- select(filter(ungroup(mutate(group_by(mutate(pivot_longer(select(ungroup(mutate(rowwise(select(filter(ungroup(mutate(rowwise(mutate(bin .... [TRUNCATED] 
 
-> # SVII DATA ##################################################################
-> 
-> # svii is not needed on repo, but is for creation of demo tables .... [TRUNCATED] 
+> svii <- readRDS("prep/svii.rds")
 
 > PERC_ACC <- 1
 
 > ndigits <- -log(PERC_ACC, base = 10)
 
-> # filter and set flags 
-> svii_demo_prep1 <- svii |>
-+   filter(
-+     year %in% c(2022, 2023), 
-+     # do NOT show combined supervision numbers (p .... [TRUNCATED] 
+> svii_demo_prep1 <- filter(ungroup(mutate(group_by(mutate(pivot_wider(mutate(select(filter(svii, 
++     year %in% c(2022, 2023), !word(metric_abbr, 2 .... [TRUNCATED] 
 
-> # comparison sources added 
-> svii_demo_prep2 <- svii_demo_prep1 |> 
-+   # add comparison source (which data should be compared to for RRI's) 
-+   m .... [TRUNCATED] 
+> svii_demo_prep2 <- select(mutate(ungroup(mutate(group_by(left_join(mutate(svii_demo_prep1, 
++     comparison_source = case_when(data_abbr == "total" .... [TRUNCATED] 
 
-> # calculate RRI's 
-> svii_demo <- svii_demo_prep2 |> 
-+   # calculate comparison to population percent 
-+   mutate(
-+     comp_to_pop_perc = case_wh .... [TRUNCATED] 
+> svii_demo <- ungroup(mutate(group_by(mutate(svii_demo_prep2, 
++     comp_to_pop_perc = case_when(group %in% c("Other", "Unknown r/e", 
++         "Un ..." ... [TRUNCATED] 
 
-> # save in prep folder as it's needed to create demo tab outputs  
 > saveRDS(svii_demo, "prep/svii_demo.rds")
 
-> if (save_RDS_to_sharepoint == TRUE){
-+ 
-+ # export csv of RRI's 
-+ svii_demo |> 
-+   # join with demo categories to get set order 
-+   left_join(dem .... [TRUNCATED] 
-wrote 1.20kB in  0s, 85.38MB/s                                                                                                                                                                                                 wrote 2.15GB in  0s, 2.15GB/s                                                                                                                                                                                                 
-> # save version on sp but don't save on repo; don't need to use in app 
-> admin$save_rds_twice(svii_demo, save_to_repo = FALSE, save_to_sp = save_RDS .... [TRUNCATED] 
-G3;export svii_demo to: C:/Users/meichlersmith/The Council of State Governments/JC Research - Documents/50 State Revocations Project/MCLC Shiny App/data/analysis/svii_demo.rds
-g
-> # table names and order to display 
-> display_data_text <- svii_demo |> 
-+   distinct(type, metric_abbr, data_abbr, data) |> 
-+   mutate(data_order  .... [TRUNCATED] 
+> if (save_RDS_to_sharepoint == TRUE) {
++     readr::write_csv(pivot_wider(mutate(filter(select(arrange(mutate(left_join(svii_demo, 
++         demo_ca .... [TRUNCATED] 
 
-> # svii_demo_table_prep ----------------------------------------------------------
-> 
-> svii_highlight <- svii_demo |> 
-+   select(state_name, metric .... [TRUNCATED] 
+> admin$save_rds_twice(svii_demo, save_to_repo = FALSE, 
++     save_to_sp = save_RDS_to_sharepoint)
+export svii_demo to: C:/Users/mherman/The Council of State Governments/JC Research - Documents/z_ARCHIVE/SVII/MCLC Shiny App/data/analysis/svii_demo.rds
 
-> perc_display <- function(prop, acc = 1){
-+   ndigits <- -log(acc, base = 10)
-+   val <- prop*100
-+   rnd_val <- round(val, digits = ndigits)
-+   cas .... [TRUNCATED] 
+> display_data_text <- mutate(mutate(arrange(add_row(add_row(add_row(add_row(add_row(add_row(mutate(distinct(svii_demo, 
++     type, metric_abbr, data .... [TRUNCATED] 
 
-> # create text values that will be displayed in tables 
-> svii_demo_table_prep <- svii_demo |> 
-+   bind_rows(
-+     comp_census                      .... [TRUNCATED] 
+> svii_highlight <- mutate(select(svii_demo, state_name, 
++     metric_abbr, group, group_cat, perc, compperc, val = comp_to_pop_perc), 
++     highlig .... [TRUNCATED] 
+
+> perc_display <- function(prop, acc = 1) {
++     ndigits <- -log(acc, base = 10)
++     val <- prop * 100
++     rnd_val <- round(val, digits = ndigits .... [TRUNCATED] 
+
+> svii_demo_table_prep <- select(mutate(mutate(arrange(mutate(left_join(left_join(select(left_join(bind_rows(svii_demo, 
++     rename(mutate(comp_cens .... [TRUNCATED] 
 
 > admin$save_rds_twice(svii_demo_table_prep, save_to_sp = save_RDS_to_sharepoint)
-G3;export svii_demo_table_prep to: C:/Users/meichlersmith/The Council of State Governments/JC Research - Documents/50 State Revocations Project/MCLC Shiny App/data/analysis/svii_demo_table_prep.rds
-gG3;export svii_demo_table_prep to: app/data/svii_demo_table_prep.rds
-g
-> # TEXT -----------------------------------------------------------------------
-> 
-> # prep for bullet points of RRI values 
-> demo_rri_text_prep <-  .... [TRUNCATED] 
+export svii_demo_table_prep to: C:/Users/mherman/The Council of State Governments/JC Research - Documents/z_ARCHIVE/SVII/MCLC Shiny App/data/analysis/svii_demo_table_prep.rds
+export svii_demo_table_prep to: app/data/svii_demo_table_prep.rds
 
-> make_pretext_on_rri <- function(CAT, TYPE){
-+   
-+   category_text <- case_when(
-+     CAT == "race_ethnicity" ~ "racial", 
-+     CAT == "sex_gender ..." ... [TRUNCATED] 
+> demo_rri_text_prep <- select(mutate(arrange(mutate(filter(select(svii_demo, 
++     state_name, state_abbr, metric_abbr, group, group_cat, comparison .... [TRUNCATED] 
 
-> ## which states DON'T use top metrics 
-> ## i.e. if parole is not available, but technical parole is --> use those values for bullet points 
-> # dem .... [TRUNCATED] 
+> make_pretext_on_rri <- function(CAT, TYPE) {
++     category_text <- case_when(CAT == "race_ethnicity" ~ "racial", 
++         CAT == "sex_gender" ~ " ..." ... [TRUNCATED] 
 
-> notes <- openxlsx::read.xlsx( # need to use openxlsx; formatting issue 
-+   file.path(admin$sp_survey, "Data", "raw", "SVII_2024_Survey_Notes.xlsx") .... [TRUNCATED] 
+> make_vec_to_bullets <- function(STATE, TYPE, CAT, 
++     COMP_GROUP) {
++     df <- filter(demo_rri_text_prep, state_name == STATE, word(metric_abbr, .... [TRUNCATED] 
 
-> make_link <- function(href, text){
-+   
-+   paste0(
-+     "<a class = 'datasource' href = '", href, "' target = '_blank'>", 
-+     text, 
-+     "</a ..." ... [TRUNCATED] 
+> notes <- mutate(pivot_longer(select(clean_names(as_tibble(openxlsx::read.xlsx(file.path(admin$sp_survey, 
++     "Data", "raw", "SVII_2024_Survey_Not ..." ... [TRUNCATED] 
 
-> census_link <- make_link(
-+   "https://www.census.gov/data/datasets/time-series/demo/popest/2020s-state-detail.html", 
-+   "U.S. Census Bureau State ..." ... [TRUNCATED] 
+> make_link <- function(href, text) {
++     paste0("<a class = 'datasource' href = '", href, "' target = '_blank'>", 
++         text, "</a>")
++ }
 
-> ppus_link <- make_link(
-+   "https://bjs.ojp.gov/library/publications/probation-and-parole-united-states-2023", 
-+   "Probation and Parole in the Un ..." ... [TRUNCATED] 
+> census_link <- make_link("https://www.census.gov/data/datasets/time-series/demo/popest/2020s-state-detail.html", 
++     "U.S. Census Bureau State Po ..." ... [TRUNCATED] 
 
-> demo_highlight_desc <- paste0(
-+  # "<div class = 'notetxt' style = 'text-align: left;'>",
-+   "<p><span class = 'highlight'>Bold orange text</span> ..." ... [TRUNCATED] 
+> ppus_link <- make_link("https://bjs.ojp.gov/library/publications/probation-and-parole-united-states-2023", 
++     "Probation and Parole in the Unite ..." ... [TRUNCATED] 
 
-> make_posttext_section <- function(CAT, TYPE){
-+   
-+ 
-+   comp_group_text <- case_when(
-+     CAT == "race_ethnicity" ~ "the White population", 
-+   .... [TRUNCATED] 
+> demo_highlight_desc <- paste0("<p><span class = 'highlight'>Bold orange text</span>", 
++     " indicates that a group’s percentage within a supervis ..." ... [TRUNCATED] 
 
-> svii_demo_text <- tidyr::crossing(
-+   state_name = state.name, 
-+   type = c("Admissions", "Population"), 
-+   group_cat = c("race_ethnicity", "sex ..." ... [TRUNCATED] 
+> make_posttext_section <- function(CAT, TYPE) {
++     comp_group_text <- case_when(CAT == "race_ethnicity" ~ "the White population", 
++         CAT = .... [TRUNCATED] 
+
+> svii_demo_text <- select(mutate(ungroup(mutate(rowwise(left_join(tidyr::crossing(state_name = state.name, 
++     type = c("Admissions", "Population" .... [TRUNCATED] 
 
 > admin$save_rds_twice(svii_demo_text, save_to_sp = save_RDS_to_sharepoint)
-G3;export svii_demo_text to: C:/Users/meichlersmith/The Council of State Governments/JC Research - Documents/50 State Revocations Project/MCLC Shiny App/data/analysis/svii_demo_text.rds
-gG3;export svii_demo_text to: app/data/svii_demo_text.rds
-g
+export svii_demo_text to: C:/Users/mherman/The Council of State Governments/JC Research - Documents/z_ARCHIVE/SVII/MCLC Shiny App/data/analysis/svii_demo_text.rds
+export svii_demo_text to: app/data/svii_demo_text.rds
+
 > rm(save_RDS_to_sharepoint)
-[1] "End run Wed Jan  7, 2026 at 13:02:45 CST"
-Time difference of 51.23404 secs
+[1] "End run Tue Dec 15, 2026 at 16:42:30 EST"
