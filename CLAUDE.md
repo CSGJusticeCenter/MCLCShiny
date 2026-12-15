@@ -69,6 +69,9 @@ renv::restore()        # csgjcr is not in the lockfile; install it separately fo
 shiny::runApp("app")   # from the repo root
 ```
 
+- Use R 4.5.x, which matches `renv.lock`. On R 4.6, `renv::restore()` fails because some locked versions (`Matrix` 1.7-0, `base64enc` 0.1-3) no longer compile.
+- Install `csgjcr` with `renv::install("CSGJusticeCenter/csgjcr")`, which needs `GITHUB_PAT`.
+
 There are no tests, linter or CI. Check an app change by running the app. Cover both admissions and population, and include a state with a missing-data sentence.
 
 ## Domain Terms
