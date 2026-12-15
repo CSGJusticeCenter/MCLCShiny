@@ -3,7 +3,7 @@
 #' Root folder for SharePoint
 #'
 #' @export
-sp <- "50 State Revocations Project" # MYE
+sp <- "z_ARCHIVE/SVII" # MYE
 #sp <- "JC Research - 50 State Revocations Project" #Mari
 
 
